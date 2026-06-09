@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Puzzle Web App - Edisi Final Sukses Kelas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght=400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ff6b81;
+            --secondary: #ffaf40;
+            --accent: #54a0ff;
+            --green: #2ecc71;
+            --dark: #2c3e50;
+            --white: #ffffff;
+            --cyber-pink: #E28CA9;
+            --cyber-blue: #5A86AD;
+            --cyber-mint: #73BA9B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background-color: var(--cyber-blue);
+            color: var(--dark);
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background-image: radial-gradient(var(--cyber-pink) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Navigasi Top Bar */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 4px solid var(--dark);
+            z-index: 100;
+        }
+
+        .btn-back {
+            background: var(--primary);
+            color: white;
+            border: 2px solid var(--dark);
+            padding: 5px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 15px;
+            box-shadow: 2px 2px 0 var(--dark);
+        }
+
+        .btn-back:active {
+            transform: translate(1px, 1px);
+            box-shadow: 0 0 0;
+        }
+
+        .top-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        /* Kontainer Halaman */
+        .screen {
+            display: none;
+            padding: 20px;
+            padding-top: 80px;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Brutalist UI Components */
+        .btn-puzzle {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: var(--white);
+            border: 3px solid var(--dark);
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 4px 4px 0 var(--dark);
+        }
+
+        .btn-puzzle:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0;
+        }
+
+        .btn-puzzle.menu-main {
+            background: var(--secondary);
+            text-align: center;
+            font-size: 1.3rem;
+        }
+
+        .btn-puzzle.category {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-puzzle.answer {
+            background: #fff;
+            text-align: center;
+        }
+
+        .btn-puzzle.answer.selected {
+            background: #ffeaa7;
+            border-color: var(--primary);
+        }
+
+        .grid-bola {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .bola {
+            background: var(--white);
+            border: 2px solid var(--dark);
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .bola:active {
+            transform: translate(1px, 1px);
+            box-shadow: 0 0 0;
+        }
+
+        .card-box {
+            background: white;
+            border: 3px solid var(--dark);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 4px 4px 0 var(--dark);
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .indicator-box {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .status-panel {
+            background: #f1f2f6;
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        /* Bar Progress Match */
+        .bar-row {
+            margin-top: 8px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 14px;
+            background: var(--white);
+            border: 2px solid var(--dark);
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .bar-fill.player {
+            background: var(--cyber-pink);
+        }
+
+        .bar-fill.opponent {
+            background: var(--accent);
+        }
+
+        /* Tabel Klasemen / Ranking */
+        .math-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+        }
+
+        .math-table th,
+        .math-table td {
+            border: 2px solid var(--dark);
+            padding: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .math-table th {
+            background-color: #ffeaa7;
+        }
+
+        /* Sakelar Aktivasi Audio Master */
+        .audio-container {
+            background: #fff9db;
+            border: 2px solid var(--dark);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Layar Belah Split-Screen Kalkulator Taktis */
+        .split-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .widget-calc-box {
+            border-top: 4px dashed var(--dark);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        /* Desain Grid Kalkulator */
+        .calc-screen {
+            width: 100%;
+            background: #2c3e50;
+            color: #fff;
+            padding: 12px;
+            font-size: 1.4rem;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid var(--dark);
+            min-height: 50px;
+            word-wrap: break-word;
+            font-family: monospace;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .btn-calc {
+            padding: 12px 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: white;
+            border: 2px solid var(--dark);
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--dark);
+            text-align: center;
+        }
+
+        .btn-calc:active {
+            transform: translate(1px, 1px);
+            box-shadow: 0 0 0;
+        }
+
+        .overlay-countdown {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(44, 62, 80, 0.96);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .correct-flash {
+            background-color: var(--cyber-mint) !important;
+            color: white !important;
+        }
+
+        .wrong-flash {
+            background-color: #e74c3c !important;
+            color: white !important;
+        }
+
+        .input-cyber {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 2px solid var(--dark);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="audioClick" src="https://codeskulptor-demos.commondatastorage.googleapis.com/pang/pop.mp3"
+        preload="auto"></audio>
+    <audio id="audioMatch" src="https://actions.google.com/sounds/v1/science_fiction/glitchy_digital_opening.ogg" loop
+        preload="auto"></audio>
+    <audio id="audioVictory" src="https://codeskulptor-demos.commondatastorage.googleapis.com/html5/gameover.ogg"
+        preload="auto"></audio>
+
+    <div class="top-bar">
+        <button class="btn-back" id="globalBackBtn" style="display: none;" onclick="goBack()">⬅️ Balik</button>
+        <span class="top-title" id="bar-title">Menu Utama</span>
+    </div>
+
+    <div id="room-menu" class="screen active">
+        <div class="audio-container" id="boxSakelarAudio">
+            <p style="font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: var(--primary);">🔊 SINKRONISASI
+                SUARA KLIK & TRACK GAME ZONE READY</p>
+            <button class="btn-puzzle"
+                style="margin-bottom:0; padding:10px; text-align:center; background: var(--green); color: white;"
+                onclick="aktifkanIzinAudioSiber()">🔊 AKTIFKAN AUDIO ULTRA GAME ZONE</button>
+        </div>
+
+        <button class="btn-puzzle menu-main" style="background: var(--cyber-pink); color: white;"
+            onclick="pindahScreen('room-materi', 'Menu Materi & Rangkuman')">📖 Materi & Rangkuman</button>
+        <button class="btn-puzzle menu-main" onclick="pindahScreen('room-contoh-a', 'Pilih Topik Contoh')">💡 Contoh
+            Soal</button>
+        <button class="btn-puzzle menu-main" onclick="pindahScreen('room-latihan-a', 'Pilih Jenis Latihan')">📝 Latihan
+            Paket</button>
+        <button class="btn-puzzle menu-main" style="background: var(--secondary);"
+            onclick="pindahScreen('room-game-lobby', 'Lobi Game Zone 🎮')">🎮 Game Zone Rebutan</button>
+        <button class="btn-puzzle menu-main" style="background: var(--cyber-blue); color: white;"
+            onclick="bukaKalkulatorUtama()">🧮 Kalkulator Pembantu</button>
+    </div>
+
+    <div id="room-materi" class="screen">
+        <button class="btn-puzzle category"
+            onclick="bukaFolderDrive('https://drive.google.com/drive/folders/19bOqdvrxD23xx48LMOWsbWn9C4PI9He7?usp=sharing')">📚
+            Pilihan Buku (Folder PDF)</button>
+        <button class="btn-puzzle category"
+            onclick="bukaFolderDrive('https://docs.google.com/document/d/19DXpxyggzUv6RXMNVQGfkzJFODbvKKsHM85ZylEUXUw/edit?usp=sharing')">📖
+            Ebook Pilihan (Link Ebook)</button>
+        <button class="btn-puzzle category"
+            onclick="bukaFolderDrive('https://WYOeEcEaeUyXZhpOwzZqFFDPLGcGoPVWKA-nFZD6r1U/edit?usp=sharing')">🎥
+            Pilihan Video (Kumpulan Link Video Youtube)</button>
+        <button class="btn-puzzle category"
+            onclick="bukaFolderDrive('https://drive.google.com/drive/folders/18oUEuw9dtQJmvV3mLagImpqg01jyKwW9?usp=sharing')">📋
+            Rangkuman Materi (Folder PPT)</button>
+    </div>
+
+    <div id="room-contoh-a" class="screen">
+        <h2>Pilih Sub-Bab Contoh Soal:</h2>
+        <button class="btn-puzzle category" onclick="bukaMenuNomorContoh('A', 'A. Penyajian Data')">A. Penyajian
+            Data</button>
+        <button class="btn-puzzle category" onclick="bukaMenuNomorContoh('B', 'B. Ukuran Pemusatan Data')">B. Ukuran
+            Pemusatan Data</button>
+        <button class="btn-puzzle category" onclick="bukaMenuNomorContoh('C', 'C. Ukuran Letak Data')">C. Ukuran Letak
+            Data</button>
+        <button class="btn-puzzle category" onclick="bukaMenuNomorContoh('D', 'D. Ukuran Penyebaran Data')">D. Ukuran
+            Penyebaran Data</button>
+    </div>
+
+    <div id="room-contoh-list-nomor" class="screen">
+        <h2>Pilih Nomor Soal:</h2>
+        <div class="grid-bola" id="grid-nomor-contoh-area"></div>
+    </div>
+
+    <div id="room-contoh-display" class="screen">
+        <div class="split-layout">
+            <div class="card-box" style="margin-bottom:0;">
+                <div class="indicator-box"><span id="contoh-kategori-label">Kategori</span> &nbsp;|&nbsp; <span
+                        id="contoh-index-label">Soal 1 / 25</span></div>
+                <div id="contoh-teks"
+                    style="margin: 10px 0; min-height: 60px; line-height: 1.5; font-size:1rem; font-weight:bold;"></div>
+                <div id="box-pembahasan"
+                    style="display:none; background:#ffeaa7; padding:15px; border-radius:10px; margin-bottom: 12px; border: 2px dashed var(--dark);">
+                    <strong>💡 Langkah Penyelesaian:</strong> <br><span id="text-pembahasan"></span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-puzzle"
+                        style="background:var(--secondary); margin-bottom:0; font-size:0.95rem; padding:10px;"
+                        onclick="showPembahasanContoh()">Lihat Pembahasan</button>
+                    <button class="btn-puzzle"
+                        style="background:var(--accent); color:white; margin-bottom:0; font-size:0.95rem; padding:10px;"
+                        onclick="nextContohSoal()">Next Soal ➡️</button>
+                </div>
+            </div>
+
+            <div class="card-box widget-calc-box">
+                <p style="font-weight:bold; font-size:0.85rem; margin-bottom:6px; color:var(--accent);">🧮 LAYAR BELAH
+                    KALKULATOR PEMBANTU CONTOH SOAL:</p>
+                <div class="calc-screen" id="calcDisplayContoh">0</div>
+                <div class="calc-grid" id="gridCalcContoh"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="room-latihan-a" class="screen">
+        <h2>Pilih Jenis Soal Latihan:</h2>
+        <button class="btn-puzzle category" onclick="setupDaftarPaket('PG')">🎯 Pilihan Ganda (5 Paket)</button>
+        <button class="btn-puzzle category" onclick="setupDaftarPaket('Essay')">✍️ Essay (5 Paket)</button>
+    </div>
+
+    <div id="room-latihan-list" class="screen">
+        <h2>Pilih Paket Soal:</h2>
+        <div class="grid-bola" id="paket-latihan-area"></div>
+    </div>
+
+    <div id="room-latihan-soal" class="screen">
+        <div id="card-soal-utama" class="split-layout">
+            <div class="card-box" style="margin-bottom:0;">
+                <div class="indicator-box"><span id="latihan-paket-label">Paket P1</span> &nbsp;|&nbsp; <span
+                        id="latihan-progress-label">Soal 1 dari 10</span></div>
+                <div id="latihan-teks"
+                    style="margin: 10px 0; min-height: 60px; line-height: 1.5; font-size:1rem; font-weight:bold;"></div>
+                <div id="area-jawaban-pg"></div>
+                <div id="area-jawaban-essay" style="display:none;">
+                    <textarea id="input-essay"
+                        style="width:100%; height:80px; padding:10px; border-radius:10px; border:2px solid var(--dark);"
+                        placeholder="Tuliskan pengerjaan analitis di sini..."></textarea>
+                </div>
+                <button class="btn-puzzle"
+                    style="background:var(--accent); color:white; text-align:center; margin-top:15px; margin-bottom:0;"
+                    id="btn-next-latihan" onclick="nextLatihanSoal()">Soal Selanjutnya ➡️</button>
+            </div>
+
+            <div class="card-box widget-calc-box">
+                <p style="font-weight:bold; font-size:0.85rem; margin-bottom:6px; color:var(--accent);">🧮 LAYAR BELAH
+                    KALKULATOR PEMBANTU LATIHAN PAKET:</p>
+                <div class="calc-screen" id="calcDisplayLatihan">0</div>
+                <div class="calc-grid" id="gridCalcLatihan"></div>
+            </div>
+        </div>
+
+        <div id="panel-hasil-akhir" style="display:none;">
+            <div class="card-box" style="background:#dff9fb; border: 3px solid var(--green);">
+                <h3 style="color:var(--green)">🎉 Evaluasi Paket Selesai!</h3>
+                <div style="font-size:1.5rem; font-weight:bold; margin:10px 0;" id="txt-skor-akhir">Skor: 0 / 100</div>
+                <p style="font-size:0.85rem; color:#555;">Berikut kupas tuntas pembahasan lembar analisis paket ini:</p>
+            </div>
+            <div id="container-pembahasan-paket"></div>
+        </div>
+    </div>
+    <div id="room-game-lobby" class="screen">
+        <h2>Pilih Sektor Game Zone:</h2>
+        <button class="btn-puzzle category" style="background:var(--secondary);" onclick="pilihModeMabar(1)">🤖 Mode 1:
+            Solo vs Sotis Bot</button>
+        <button class="btn-puzzle category" style="background:#06D6A0; color:white;" onclick="pilihModeMabar(2)">⚔️ Mode
+            2: Team Battle (Live Rebutan)</button>
+        <button class="btn-puzzle category" style="background:#F15BB5; color:white;" onclick="pilihModeMabar(3)">🌍 Mode
+            3: Global Room (Quizizz Style)</button>
+    </div>
+
+    <div id="room-game-action-select" class="screen">
+        <div class="card-box" style="text-align: center;">
+            <h3 style="margin-bottom:20px;">Aksi Room Game Multiplayer</h3>
+            <button class="btn-puzzle menu-main" style="background:var(--green); color:white; margin-bottom: 20px;"
+                onclick="pilihAksiBikinKamarMabar(true)">➕ BUAT KAMAR BARU</button>
+            <button class="btn-puzzle menu-main" style="background:var(--accent); color:white;"
+                onclick="pilihAksiBikinKamarMabar(false)">🔑 MASUK KAMAR TEMAN</button>
+        </div>
+    </div>
+
+    <div id="room-game-gate" class="screen">
+        <div class="card-box">
+            <h3 style="margin-bottom:15px;" id="txtGateTitle">Registrasi Kamar Mabar</h3>
+
+            <label style="font-weight:bold; font-size:0.9rem; display:block; margin-bottom:5px;">KODE KAMAR GAME
+                ZONE:</label>
+            <input type="text" id="mabarKamarInput" class="input-cyber"
+                style="font-weight:bold; color:var(--primary); background:#f1f2f6;"
+                placeholder="Masukkan Kode Kamar...">
+
+            <label style="font-weight:bold; font-size:0.9rem; display:block; margin-bottom:5px;">NAMA LENGKAP
+                SISWA:</label>
+            <input type="text" id="mabarNama" class="input-cyber" placeholder="Nama Lengkap Kamu...">
+
+            <label style="font-weight:bold; font-size:0.9rem; display:block; margin-bottom:5px;">KELAS SISWA:</label>
+            <input type="text" id="mabarKelas" class="input-cyber" placeholder="Kelas Kamu...">
+
+            <select id="mabarKubu" class="input-cyber" style="display:none;">
+                <option value="Tim Kawan">Tim Kawan</option>
+                <option value="Tim Lawan">Tim Lawan</option>
+            </select>
+
+            <button class="btn-puzzle menu-main" style="background:var(--green); color:white; margin-top:10px;"
+                onclick="eksekusiJoinKamarMabar()">MASUK ARENA LOBBY 🚀</button>
+        </div>
+    </div>
+
+    <div id="room-mabar-wait" class="screen">
+        <div class="card-box">
+            <h3>Kamar Otomatis: <span id="lblRoomCodeActive" style="color:var(--primary)">-</span></h3>
+            <p style="margin-top:5px; font-size:0.9rem;">Salin kode kamar otomatis di atas ke rekan sekelas. Klik
+                segarkan untuk pantau radar:</p>
+            <button class="btn-puzzle" style="background:var(--accent); color:white; margin:15px 0; text-align:center;"
+                onclick="refreshRadarPemainMabar()">🔄 Segarkan Radar Pemain</button>
+            <table class="math-table">
+                <thead>
+                    <tr>
+                        <th>NAMA</th>
+                        <th>KELAS</th>
+                        <th>KUBU/TIM</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyRadarMabar"></tbody>
+            </table>
+            <button class="btn-puzzle menu-main" id="btnStartMatchHostOnly" style="background:var(--secondary);"
+                onclick="mulaiPersiapanGameMabarReal()">MULAI PERTANDINGAN GERAKAN! 🏁</button>
+        </div>
+    </div>
+
+    <div id="room-game-arena" class="screen">
+        <div class="status-panel">
+            <div style="display:flex; justify-content:space-between; font-weight:bold;"><span id="lblIndexSoalGame">SOAL
+                    1 / 10</span><span id="lblTimerGame" style="color:var(--primary)">⏱️ 00:00</span></div>
+            <div class="bar-row">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:bold;">
+                    <span>PROGRES JAWABAN ANDA</span><span id="valPctPlayer">0%</span>
+                </div>
+                <div class="bar-bg">
+                    <div id="fillBarPlayer" class="bar-fill player"></div>
+                </div>
+            </div>
+            <div class="bar-row" id="rowBarBot">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:bold;">
+                    <span>ROBOT SOTIS BOT</span><span id="valPctMusuh">0%</span>
+                </div>
+                <div class="bar-bg">
+                    <div id="fillBarMusuh" class="bar-fill opponent"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card-box" style="background:var(--cyber-blue); color:white; min-height:90px;">
+            <p id="txtSoalGameInti" style="font-weight:bold; line-height:1.4;"></p>
+        </div>
+        <button class="btn-puzzle answer" id="gOptA" onclick="evalJawabanGameMabar('A')">Opsi A</button>
+        <button class="btn-puzzle answer" id="gOptB" onclick="evalJawabanGameMabar('B')">Opsi B</button>
+    </div>
+
+    <div id="room-game-rank" class="screen">
+        <h3 style="color:var(--primary); margin-bottom:12px;">🏆 CLASSIFICATION MATRIX MATRIKS PERINGKAT LIVE</h3>
+        <div class="card-box" style="overflow-x:auto; padding:10px;">
+            <table class="math-table">
+                <thead>
+                    <tr>
+                        <th>RANK</th>
+                        <th>NAMA</th>
+                        <th>SKOR JAWABAN</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyPeringkatSkor"></tbody>
+            </table>
+        </div>
+        <button class="btn-puzzle menu-main" style="background:var(--accent); color:white;"
+            onclick="pindahScreen('room-menu', 'Menu Utama')">🏠 KEMBALI KE BERANDA</button>
+    </div>
+
+    <div id="room-kalkulator" class="screen">
+        <div class="card-box">
+            <div class="calc-screen" id="calcDisplayUtama">0</div>
+            <div class="calc-grid" id="gridCalcUtama"></div>
+        </div>
+    </div>
+
+    <div id="layerCountdown" class="overlay-countdown" style="display:none;"></div>
+
+    <script src="database.js"></script>
+
+    <script>
+        const ENDPOINT_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbyBOyusIvUhpFgFIL61U1_SC1Ibb4t8sspDdRdqMSrsZz9nKCAYN1OrPQSmubrlumC8_Q/exec";
+
+        // REVISI TOTAL: 90 BANK SOAL GAME SIBER MELIMPAH POLL BERDASARKAN SEKTOR MODE PERMAINAN
+        const BANK_GAME_SOAL_POOL = {
+            1: [
+                { "q": "Sumbu mendatar (X) pada grafik histogram mencantumkan komponen nilai...", "a": "Tepi bawah dan tepi atas kelas", "b": "Frekuensi kumulatif kelas interval", "k": "Tepi bawah dan tepi atas kelas" },
+                { "q": "Garis linier kontinu yang menghubungkan setiap titik tengah dari batang histogram dinamakan...", "a": "Poligon Frekuensi", "b": "Kurva Ogif Alami", "k": "Poligon Frekuensi" },
+                { "q": "Kurva ogif positif selalu digambarkan naik karena menggunakan akumulasi...", "a": "Frekuensi kumulatif kurang dari", "b": "Frekuensi murni kelas interval", "k": "Frekuensi kumulatif kurang dari" },
+                { "q": "Kurva ogif negatif dibangun menggunakan perhitungan visual dasar...", "a": "Frekuensi kumulatif lebih dari", "b": "Frekuensi relatif persentase", "k": "Frekuensi kumulatif lebih dari" },
+                { "q": "Pada data bulat, selisih antara batas atas dengan batas bawah suatu kelas interval setara dengan...", "a": "Panjang kelas dikurangi satu", "b": "Panjang kelas murni", "k": "Panjang kelas dikurangi satu" },
+                { "q": "Berapakah nilai ketelitian data untuk mencari Tepi Bawah pada data berbentuk bilangan bulat?", "a": "Konstanta 0.5", "b": "Konstanta 0.05", "k": "Konstanta 0.5" },
+                { "q": "Jika data kelompok berbentuk desimal satu angka di belakang koma (cth: 41.5), Tepi Bawah dikurangi...", "a": "Nilai 0.05", "b": "Nilai 0.5", "k": "Nilai 0.05" },
+                { "q": "Diagram batang yang dibuat terpisah/tidak saling berhimpit merupakan ciri dari...", "a": "Diagram batang biasa", "b": "Histogram statistika", "k": "Diagram batang biasa" },
+                { "q": "Banyaknya kelas interval (k) pada aturan Sturgis dirumuskan dengan formula...", "a": "k = 1 + 3.3 log n", "b": "k = 1 + 1.3 log n", "k": "k = 1 + 3.3 log n" },
+                { "q": "Nilai panjang kelas interval (p) dapat diperoleh dari pembagian antara...", "a": "Jangkauan (R) dibagi banyak kelas (k)", "b": "Banyak kelas (k) dibagi jangkauan (R)", "k": "Jangkauan (R) dibagi banyak kelas (k)" },
+                { "q": "Titik tengah dari interval kelas kelompok dengan rentang 51 - 55 berharga tepat...", "a": "53", "b": "53.5", "k": "53" },
+                { "q": "Batas atas untuk kelas interval kelompok dengan rentang nilai 76 - 80 adalah...", "a": "80", "b": "80.5", "k": "80" },
+                { "q": "Tepi atas (Ta) untuk kelas interval bilangan bulat berkelompok 61 - 70 berharga...", "a": "70.5", "b": "69.5", "k": "70.5" },
+                { "q": "Jangkauan data kelompok (R) dihitung berdasarkan selisih antara...", "a": "Titik tengah tertinggi dengan titik tengah terendah", "b": "Frekuensi terbesar dengan frekuensi terkecil", "k": "Titik tengah tertinggi dengan titik tengah terendah" },
+                { "q": "Sumbu vertikal (Y) pada grafik histogram menyajikan parameter data...", "a": "Frekuensi murni masing-masing kelas", "b": "Titik tengah interval kelas amatan", "k": "Frekuensi murni masing-masing kelas" },
+                { "q": "Dalam tabel distribusi frekuensi kelompok, lambang 'n' merepresentasikan...", "a": "Total seluruh amatan data sampel", "b": "Banyaknya baris kelas interval", "k": "Total seluruh amatan data sampel" },
+                { "q": "Rentang nilai data amatan terkecil sampai terbesar dalam sampel dinamakan...", "a": "Jangkauan atau Range", "b": "Panjang kelas interval", "k": "Jangkauan atau Range" },
+                { "q": "Tepi bawah (Tb) dari kelas interval kelompok data bulat 31 - 40 berharga...", "a": "30.5", "b": "31.5", "k": "30.5" },
+                { "q": "Nilai tengah (xi) dari kelas interval kelompok data dengan rentang 10 - 14 adalah...", "a": "12", "b": "12.5", "k": "12" },
+                { "q": "Jika frekuensi kumulatif kurang dari diplot ke grafik, maka kurva akan cenderung...", "a": "Bergerak naik ke atas", "b": "Bergerak turun ke bawah", "k": "Bergerak naik ke atas" },
+                { "q": "Jika frekuensi kumulatif lebih dari diplot ke grafik, maka kurva akan cenderung...", "a": "Bergerak turun ke bawah", "b": "Bergerak naik ke atas", "k": "Bergerak turun ke bawah" },
+                { "q": "Batas bawah untuk kelas interval kelompok dengan rentang nilai 81 - 90 adalah...", "a": "81", "b": "80.5", "k": "81" },
+                { "q": "Pada interval kelas 16 - 20, berapakah nilai panjang kelasnya jika datanya bulat?", "a": "5", "b": "4", "k": "5" },
+                { "q": "Grafik batang yang saling berhimpit pada batas tepi kelasnya dinamakan...", "a": "Histogram", "b": "Poligon", "k": "Histogram" },
+                { "q": "Simbol 'k' dalam penentuan tabel distribusi frekuensi menurut Sturgis menyatakan...", "a": "Banyaknya kelas interval", "b": "Panjang interval kelas", "k": "Banyaknya kelas interval" }
+            ],
+            2: [
+                { "q": "Nilai pemusatan data kelompok yang menyatakan nilai amatan paling sering muncul disebut...", "a": "Modus", "b": "Median", "k": "Modus" },
+                { "q": "Rumus mencari letak posisi Median data kelompok didasarkan pada pecahan...", "a": "1/2 dikali n", "b": "1/4 dikali n", "k": "1/2 dikali n" },
+                { "q": "Dalam rumus Modus Mo = Tb + (d1 / (d1 + d2)) x p, lambang d1 merepresentasikan...", "a": "Selisih frekuensi kelas modus dengan kelas sebelumnya", "b": "Selisih frekuensi kelas modus dengan kelas sesudahnya", "k": "Selisih frekuensi kelas modus dengan kelas sebelumnya" },
+                { "q": "Dalam rumus Modus kelompok, lambang d2 merepresentasikan komponen...", "a": "Selisih frekuensi kelas modus dengan kelas sesudahnya", "b": "Selisih frekuensi kelas modus dengan kelas sebelumnya", "k": "Selisih frekuensi kelas modus dengan kelas sesudahnya" },
+                { "q": "Jika total data n = 60, urutan letak data kelas interval Median berada pada amatan ke...", "a": "30", "b": "15", "k": "30" },
+                { "q": "Nilai rata-rata hitung data kelompok diistilahkan juga dengan nama asing...", "a": "Mean", "b": "Modus", "k": "Mean" },
+                { "q": "Nilai tengah amatan distribusi data berkelompok yang membagi dua bagian sama besar disebut...", "a": "Median", "b": "Mean", "k": "Median" },
+                { "q": "Jika jumlah total perkalian (fi x xi) = 1800 dan jumlah total frekuensi fi = 50, meannya adalah...", "a": "36", "b": "40", "k": "36" },
+                { "q": "Simbol 'xs' dalam metode perhitungan rata-rata kelompok melambangkan variabel...", "a": "Rata-rata Sementara", "b": "Simpangan kuadrat kelas", "k": "Rata-rata Sementara" },
+                { "q": "Pada perhitungan Mean metode simpangan, rumus di didapatkan dari selisih...", "a": "xi dikurangi xs", "b": "xs dikurangi xi", "k": "xi dikurangi xs" },
+                { "q": "Letak interval kelas Modus ditentukan secara visual dari baris kelas yang memiliki...", "a": "Frekuensi murni tertinggi/terbesar", "b": "Frekuensi kumulatif terkecil", "k": "Frekuensi murni tertinggi/terbesar" },
+                { "q": "Lambang 'fm' pada rumus interpolasi Median data kelompok merepresentasikan...", "a": "Frekuensi murni kelas median terkait", "b": "Frekuensi kumulatif sebelum kelas median", "k": "Frekuensi murni kelas median terkait" },
+                { "q": "Lambang 'fk' pada rumus interpolasi Median data kelompok merepresentasikan...", "a": "Frekuensi kumulatif sebelum kelas median", "b": "Frekuensi murni kelas median terkait", "k": "Frekuensi kumulatif sebelum kelas median" },
+                { "q": "Jika frekuensi kelas modus = 18 dan frekuensi kelas sebelumnya = 12, berapakah nilai d1?", "a": "6", "b": "12", "k": "6" },
+                { "q": "Jika frekuensi kelas modus = 18 dan frekuensi kelas sesudahnya = 15, berapakah nilai d2?", "a": "3", "b": "15", "k": "3" },
+                { "q": "Pada interval kelas median 41 - 45 data bulat, berapakah nilai Tepi Bawahnya (Tb)?", "a": "40.5", "b": "41.5", "k": "40.5" },
+                { "q": "Metode coding untuk rata-rata kelompok menggunakan variabel ui yang berupa...", "a": "Kode bilangan bulat (..., -1, 0, 1, ...)", "b": "Nilai desimal pecahan relatif", "k": "Kode bilangan bulat (..., -1, 0, 1, ...)" },
+                { "q": "Jika nilai jumlah (fi x di) = 0 pada metode rata-rata sementara, artinya...", "a": "Mean asli tepat sama dengan rata-rata sementara", "b": "Terjadi kesalahan fatal dalam hitungan data", "k": "Mean asli tepat sama dengan rata-rata sementara" },
+                { "q": "Perhitungan rata-rata biasa kelompok didasarkan atas pembagian jumlah (fi x xi) terhadap...", "a": "Jumlah total frekuensi (jumlah fi)", "b": "Banyaknya baris interval kelas (k)", "k": "Jumlah total frekuensi (jumlah fi)" },
+                { "q": "Rentang interval kelas 51 - 60 memiliki nilai panjang kelas (p) sebesar...", "a": "10", "b": "9", "k": "10" },
+                { "q": "Titik tengah (xi) untuk kelas interval kelompok berkelompok 21 - 30 berharga...", "a": "25.5", "b": "25", "k": "25.5" },
+                { "q": "Jika letak kelas median jatuh pada interval dengan Tb = 50.5, p = 5, letak posisi = 20, fk = 15, fm = 10, nilai Me adalah...", "a": "53", "b": "52.5", "k": "53" },
+                { "q": "Jika d1 = 4, d2 = 2, p = 6, dan Tb = 60.5, berapakah nilai Modus data kelompok tersebut?", "a": "64.5", "b": "62.5", "k": "64.5" },
+                { "q": "Dalam menghitung rata-rata kelompok, titik tengah (xi) bertindak sebagai...", "a": "Representasi tunggal nilai seluruh data di kelas tersebut", "b": "Pembatas frekuensi kumulatif kelas atas", "k": "Representasi tunggal nilai seluruh data di kelas tersebut" },
+                { "q": "Miskonsepsi yang sering terjadi adalah siswa mencari d1 dengan mengurangkan frekuensi modus dengan...", "a": "Frekuensi sesudahnya (yang harusnya untuk d2)", "b": "Frekuensi kumulatif kelas interval", "k": "Frekuensi sesudahnya (yang harusnya untuk d2)" },
+                { "q": "Jika letak median berada tepat di batas atas frekuensi kumulatif suatu kelas, maka nilai median adalah...", "a": "Sama dengan nilai tepi atas kelas tersebut", "b": "Sama dengan titik tengah kelas sesudahnya", "k": "Sama dengan nilai tepi atas kelas tersebut" },
+                { "q": "Jika diketahui rata-rata sementara adalah 70 dan rata-rata koreksinya adalah -3, maka mean asli adalah...", "a": "67", "b": "73", "k": "67" },
+                { "q": "Simbol jumlahan perkalian frekuensi dengan titik tengah pada rumus rata-rata ditulis...", "a": "jumlah (fi x xi)", "b": "jumlah (fi x di)", "k": "jumlah (fi x xi)" },
+                { "q": "Langkah awal paling utama sebelum menghitung nilai interpolasi Median kelompok adalah...", "a": "Menentukan letak kelas median (1/2 x n)", "b": "Mencari nilai modus terbesar", "k": "Menentukan letak kelas median (1/2 x n)" },
+                { "q": "Pada interval kelas kelompok, komponen 'p' melambangkan konstanta variabel...", "a": "Panjang interval kelas data", "b": "Posisi letak amatan sampel", "k": "Panjang interval kelas data" }
+            ],
+            3: [
+                { "q": "Ukuran letak data kelompok yang membagi sampel menjadi 4 bagian sama besar dinamakan...", "a": "Kuartil", "b": "Desil", "k": "Kuartil" },
+                { "q": "Ukuran letak data kelompok yang membagi seluruh amatan menjadi 10 bagian sama besar disebut...", "a": "Desil", "b": "Persentil", "k": "Desil" },
+                { "q": "Ukuran letak data kelompok yang membagi amatan menjadi 100 bagian sama besar diistilahkan...", "a": "Persentil", "b": "Kuartil", "k": "Persentil" },
+                { "q": "Untuk menentukan posisi letak data kelas Kuartil Bawah (Q1), total data n dikalikan...", "a": "Pecahan 1/4", "b": "Pecahan 3/4", "k": "Pecahan 1/4" },
+                { "q": "Untuk menentukan letak posisi data kelas Kuartil Atas (Q3), rumus yang digunakan adalah...", "a": "3/4 dikali n", "b": "1/4 dikali n", "k": "3/4 dikali n" },
+                { "q": "Nilai Desil ke-5 (D5) data kelompok berharga mutlak dan tepat setara dengan nilai...", "a": "Median (Q2)", "b": "Kuartil Bawah (Q1)", "k": "Median (Q2)" },
+                { "q": "Nilai Persentil ke-50 (P50) memiliki kesetaraan posisi letak parametrik dengan...", "a": "Median atau Kuartil Tengah (Q2)", "b": "Kuartil Atas (Q3)", "k": "Median atau Kuartil Tengah (Q2)" },
+                { "q": "Berapakah jumlah titik nilai pembatas kuartil pada satu distribusi kelompok data?", "a": "3 titik batas (Q1, Q2, Q3)", "b": "4 titik batas (Q1 sampai Q4)", "k": "3 titik batas (Q1, Q2, Q3)" },
+                { "q": "Banyaknya titik nilai pembatas komponen desil berkelompok berjumlah total...", "a": "9 titik batas (D1 sampai D9)", "b": "10 titik batas (D1 sampai D10)", "k": "9 titik batas (D1 sampai D9)" },
+                { "q": "Banyaknya titik nilai pembatas komponen persentil berkelompok berjumlah total...", "a": "99 titik batas (P1 sampai P99)", "b": "100 titik batas (P1 sampai P100)", "k": "99 titik batas (P1 sampai P99)" },
+                { "q": "Jangkauan antar kuartil dinamakan juga dengan istilah operasional...", "a": "Hamparan (H)", "b": "Simpangan Kuartil (Qd)", "k": "Hamparan (H)" },
+                { "q": "Rumus matematis untuk mencari besarnya nilai Hamparan (H) kelompok adalah...", "a": "H = Q3 - Q1", "b": "H = Q3 - Q2", "k": "H = Q3 - Q1" },
+                { "q": "Simpangan Kuartil disimbolkan dengan lambang Qd, yang nilainya dihitung dari...", "a": "1/2 dikali Hamparan (H)", "b": "2 dikali Hamparan (H)", "k": "1/2 dikali Hamparan (H)" },
+                { "q": "Jika dikonfirmasi nilai Q3 = 80 dan Q1 = 60, berapakah besarnya nilai Hamparan (H)?", "a": "20", "b": "10", "k": "20" },
+                { "q": "Dari data di atas (H = 20), berapakah besarnya nilai Simpangan Kuartil (Qd)?", "a": "10", "b": "5", "k": "10" },
+                { "q": "Parameter penyebaran data kelompok berupa kuadrat deviasi amatan dinamakan...", "a": "Ragam atau Varians (s^2)", "b": "Simpangan Baku (s)", "k": "Ragam atau Varians (s^2)" },
+                { "q": "Ukuran penyebaran data yang didefinisikan sebagai akar pangkat dua dari Ragam dinamakan...", "a": "Simpangan Baku atau Standar Deviasi", "b": "Simpangan Rata-rata", "k": "Simpangan Baku atau Standar Deviasi" },
+                { "q": "Jika nilai Ragam (s^2) data berkelompok berharga 49, berapakah nilai Simpangan Bakunya?", "a": "7", "b": "24.5", "k": "7" },
+                { "q": "Jika konstanta nilai Simpangan Baku data kelompok adalah 6, berapakah nilai Ragamnya?", "a": "36", "b": "2.45", "k": "36" },
+                { "q": "Tanda kurung tegak ganda |...| pada rumusan simpangan rata-rata berfungsi untuk...", "a": "Mengubah hasil operasi selisih menjadi bernilai positif murni", "b": "Mengkuadratkan hasil penjumlahan deviasi data", "k": "Mengubah hasil operasi selisih menjadi bernilai positif murni" },
+                { "q": "Rumus mencari Simpangan Rata-rata (Sr) data kelompok didasarkan atas pembagian jumlah (fi x |xi - mean|) terhadap...", "a": "Jumlah total frekuensi (jumlah fi)", "b": "Banyaknya interval kelas (k)", "k": "Jumlah total frekuensi (jumlah fi)" },
+                { "q": "Jika jumlah (fi x |xi - mean|) = 150 dan total frekuensi = 50, besarnya Sr adalah...", "a": "3", "b": "5", "k": "3" },
+                { "q": "Jika jumlah (fi x (xi - mean)^2) = 400 dan total frekuensi = 50, nilai Ragam (s^2) berharga...", "a": "8", "b": "20", "k": "8" },
+                { "q": "Dari hasil nomor 23 (s^2 = 8), berapakah perkiraan taksiran nilai Simpangan Bakunya?", "a": "2.83", "b": "4", "k": "2.83" },
+                { "q": "Operasi kuadrat pada formula ragam data berkelompok berfungsi secara teknis untuk...", "a": "Mengeliminasi nilai negatif hasil selisih titik tengah terhadap mean", "b": "Memperbesar skala visual grafik ogif kelas", "k": "Mengeliminasi nilai negatif hasil selisih titik tengah terhadap mean" },
+                { "q": "Mengapa dalam mencari simpangan baku siswa diwajibkan mencari Mean terlebih dahulu?", "a": "Karena variabel mean bertindak sebagai pengurang utama selisih data", "b": "Karena nilai mean otomatis setara dengan simpangan kuartil", "k": "Karena variabel mean bertindak sebagai pengurang utama selisih data" },
+                { "q": "Jangkauan data biasa (Range) kurang stabil dibanding Hamparan karena Range rentan terpengaruh oleh...", "a": "Nilai pencilan ekstrem (outlier) di ujung data amatan", "b": "Banyaknya jumlah total frekuensi kelas tengah", "k": "Nilai pencilan ekstrem (outlier) di ujung data amatan" },
+                { "q": "Apakah ukuran penyebaran statistika berkelompok (Ragam, Baku, Mutlak) bisa bernilai negatif?", "a": "Tidak pernah, nilainya aksiomatis selalu lebih besar atau sama dengan nol", "b": "Bisa, jika nilai amatan data dominan berada di bawah mean", "k": "Tidak pernah, nilainya aksiomatis selalu lebih besar atau sama dengan nol" },
+                { "q": "Nilai amatan titik tengah xi = 65 dan rata-rata mean = 70. Berapakah harga mutlak |xi - mean|?", "a": "5", "b": "-5", "k": "5" },
+                { "q": "Selisih kuadrat antara titik tengah xi = 40 dengan rata-rata mean = 45 berharga...", "a": "25", "b": "5", "k": "25" },
+                { "q": "Miskonsepsi fatal pada hitungan Ragam kelompok adalah siswa mengalikan frekuensi (fi) dengan selisih...", "a": "Sebelum selisih tersebut dipangkatkan kuadrat", "b": "Setelah ditarik akar pangkat dua dari varians kelas", "k": "Sebelum selisih tersebut dipangkatkan kuadrat" },
+                { "q": "Untuk mencari letak kelas Desil ke-7 (D7), total data n dikalikan pecahan koefisien...", "a": "7/10", "b": "7/100", "k": "7/10" },
+                { "q": "Untuk mencari letak kelas Persentil ke-25 (P25), total data n dikalikan pecahan koefisien...", "a": "25/100 (atau 1/4)", "b": "25/10", "k": "25/100 (atau 1/4)" },
+                { "q": "Simbol fQ1 pada rumusan interpolasi kuartil kelompok berkelompok menyatakan...", "a": "Frekuensi murni dari interval kelas kuartil bawah tersebut", "b": "Frekuensi kumulatif sebelum baris kelas kuartil bawah", "k": "Frekuensi murni dari interval kelas kuartil bawah tersebut" },
+                { "q": "Jika sebaran titik tengah data kelompok semakin rapat mendekati meannya, nilai varians akan...", "a": "Cenderung mengecil mendekati angka nol", "b": "Cenderung membesar mendekati angka tak hingga", "k": "Cenderung mengecil mendekati angka nol" }
+            ]
+        };
+
+        let screenHistory = [], currentScreen = 'room-menu', contohKategoriAktif = 'A', contohIndexAktif = 0;
+        let tipeLatihanAktif = 'PG', paketLatihanAktif = 1, latihanIndexAktif = 0, jawabanSiswaPaket = [];
+        let modeGameDipilih = 1, mabarNama = "", mabarKelas = "", mabarKubu = "Solo", mabarKamar = "";
+        let indexGameBerjalan = 0, skorPlayer = 0, skorBot = 0, detikGame = 0, timerGameInterval = null, botProgressInterval = null;
+        let izinAudioAktif = false, textJawabanBenarGame = "", maxSoalMode = 10, isHostUser = false, syncInterval = null, activeGameQuestions = [];
+
+        let ekspresiSistemReal = "";
+        let stringTampilanLayar = "";
+
+        const susunanTombolKalkulator = [
+            { text: "C", act: "CLEAR" }, { text: "⌫", act: "BACKSPACE" }, { text: "(", act: "(" }, { text: ")", act: ")" },
+            { text: "√", act: "AKAR" }, { text: "^", act: "PANGKAT" }, { text: "/", act: "/" }, { text: "x", act: "KALI" },
+            { text: "7", act: "7" }, { text: "8", act: "8" }, { text: "9", act: "9" }, { text: "-", act: "-" },
+            { text: "4", act: "4" }, { text: "5", act: "5" }, { text: "6", act: "6" }, { text: "+", act: "+" },
+            { text: "1", act: "1" }, { text: "2", act: "2" }, { text: "3", act: "3" }, { text: "=", act: "HITUNG" },
+            { text: "0", act: "0" }, { text: ".", act: "." }
+        ];
+
+        function aktifkanIzinAudioSiber() {
+            izinAudioAktif = true;
+            document.getElementById('boxSakelarAudio').style.display = "none";
+            mainkanSuaraKlikLokall();
+        }
+
+        function mainkanSuaraKlikLokall() {
+            if (!izinAudioAktif) return;
+            const a = document.getElementById("audioClick");
+            a.currentTime = 0; a.play().catch(() => { });
+        }
+
+        function pindahScreen(screenId, title) {
+            mainkanSuaraKlikLokall();
+            screenHistory.push(currentScreen);
+            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+            document.getElementById(screenId).style.display = 'block';
+            document.getElementById('bar-title').innerText = title;
+            currentScreen = screenId;
+            document.getElementById('globalBackBtn').style.display = (currentScreen === 'room-menu') ? 'none' : 'block';
+
+            if (screenId === 'room-kalkulator') buatStrukturGridKalkulatorKomponen("calcDisplayUtama", "gridCalcUtama");
+            if (screenId === 'room-contoh-display') buatStrukturGridKalkulatorKomponen("calcDisplayContoh", "gridCalcContoh");
+            if (screenId === 'room-latihan-soal') buatStrukturGridKalkulatorKomponen("calcDisplayLatihan", "gridCalcLatihan");
+        }
+
+        function goBack() {
+            mainkanSuaraKlikLokall();
+            clearInterval(syncInterval);
+            document.getElementById("audioMatch").pause();
+            document.getElementById("audioVictory").pause();
+            if (screenHistory.length > 0) {
+                clearInterval(timerGameInterval); clearInterval(botProgressInterval);
+                let prevScreen = screenHistory.pop();
+                document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+                document.getElementById(prevScreen).style.display = 'block'; currentScreen = prevScreen;
+                if (currentScreen === 'room-menu') { document.getElementById('globalBackBtn').style.display = 'none'; document.getElementById('bar-title').innerText = "Menu Utama"; }
+                else if (currentScreen === 'room-contoh-a') document.getElementById('bar-title').innerText = "Pilih Topik Contoh";
+                else if (currentScreen === 'room-latihan-a') document.getElementById('bar-title').innerText = "Pilih Jenis Latihan";
+            }
+        }
+
+        function bukaFolderDrive(url) { mainkanSuaraKlikLokall(); window.open(url, '_blank'); }
+        function bukaKalkulatorUtama() { pindahScreen('room-kalkulator', 'Kalkulator Pembantu Hitung'); }
+
+        function bukaMenuNomorContoh(kategori, titleText) {
+            contohKategoriAktif = kategori; pindahScreen('room-contoh-list-nomor', titleText);
+            const area = document.getElementById('grid-nomor-contoh-area'); area.innerHTML = '';
+            let totalBolas = DATA_SOAL_DENGAN_DATABASE[contohKategoriAktif].length;
+            for (let i = 1; i <= totalBolas; i++) {
+                let bola = document.createElement('div'); bola.className = 'bola'; bola.innerText = i;
+                bola.onclick = function () { contohIndexAktif = i - 1; pindahScreen('room-contoh-display', `Contoh Soal Bab ${contohKategoriAktif} - No.${i}`); renderContohSoalDinamis(); };
+                area.appendChild(bola);
+            }
+        }
+
+        function renderContohSoalDinamis() {
+            document.getElementById('box-pembahasan').style.display = 'none';
+            resetSistemKalkulatorEngine("calcDisplayContoh");
+            let targetSoal = DATA_SOAL_DENGAN_DATABASE[contohKategoriAktif][contohIndexAktif];
+            document.getElementById('contoh-index-label').innerText = `Soal ${contohIndexAktif + 1} / ${DATA_SOAL_DENGAN_DATABASE[contohKategoriAktif].length}`;
+            document.getElementById('contoh-teks').innerHTML = targetSoal.s;
+            document.getElementById('text-pembahasan').innerHTML = targetSoal.p;
+        }
+
+        function showPembahasanContoh() { mainkanSuaraKlikLokall(); document.getElementById('box-pembahasan').style.display = 'block'; }
+        function nextContohSoal() { if (contohIndexAktif < (DATA_SOAL_DENGAN_DATABASE[contohKategoriAktif].length - 1)) { contohIndexAktif++; document.getElementById('bar-title').innerText = `Contoh Soal Bab ${contohKategoriAktif} - No.${contohIndexAktif + 1}`; renderContohSoalDinamis(); } else { alert("Selesai mengulas modul contoh sub-bab ini!"); goBack(); } }
+
+        function setupDaftarPaket(jenis) {
+            tipeLatihanAktif = jenis; pindahScreen('room-latihan-list', 'Pilihan Paket Latihan');
+            const area = document.getElementById('paket-latihan-area'); area.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                let bola = document.createElement('div'); bola.className = 'bola'; bola.innerText = "P" + i;
+                bola.onclick = function () { paketLatihanAktif = i; startPaketLatihan(); };
+                area.appendChild(bola);
+            }
+        }
+
+        function startPaketLatihan() {
+            latihanIndexAktif = 0; jawabanSiswaPaket = [];
+            pindahScreen('room-latihan-soal', `Mengerjakan Paket P${paketLatihanAktif}`);
+            document.getElementById('card-soal-utama').style.display = 'block'; document.getElementById('panel-hasil-akhir').style.display = 'none';
+            renderButirSoalLatihanDinamis();
+        }
+
+        function renderButirSoalLatihanDinamis() {
+            resetSistemKalkulatorEngine("calcDisplayLatihan");
+            let listSoal = DATA_SOAL_DENGAN_DATABASE.latihan[tipeLatihanAktif][paketLatihanAktif];
+            document.getElementById('latihan-paket-label').innerText = `Paket P${paketLatihanAktif} (${tipeLatihanAktif})`;
+            document.getElementById('latihan-progress-label').innerText = `Soal ${latihanIndexAktif + 1} dari ${listSoal.length}`;
+
+            let srcData = listSoal[latihanIndexAktif];
+            document.getElementById('latihan-teks').innerHTML = srcData.s;
+            const areaPG = document.getElementById('area-jawaban-pg'), areaEssay = document.getElementById('area-jawaban-essay');
+
+            if (tipeLatihanAktif === 'PG') {
+                areaEssay.style.display = 'none'; areaPG.style.display = 'block'; areaPG.innerHTML = '';
+                srcData.a.forEach((opsi, idx) => {
+                    let btn = document.createElement('button'); btn.className = "btn-puzzle answer"; btn.innerText = opsi; btn.id = "optIdx-" + idx;
+                    btn.onclick = function () {
+                        document.querySelectorAll('#area-jawaban-pg .answer').forEach(b => b.classList.remove('selected')); btn.classList.add('selected');
+                        jawabanSiswaPaket[latihanIndexAktif] = { sAsli: srcData.s, teksOpsi: opsi, isBenar: (idx === srcData.k), teksKunci: srcData.a[srcData.k], pembahasan: srcData.p };
+                    };
+                    areaPG.appendChild(btn);
+                });
+            } else {
+                areaPG.style.display = 'none'; areaEssay.style.display = 'block'; document.getElementById('input-essay').value = '';
+                jawabanSiswaPaket[latihanIndexAktif] = { sAsli: srcData.s, pembahasan: srcData.p };
+            }
+            document.getElementById('btn-next-latihan').innerText = (latihanIndexAktif === (listSoal.length - 1)) ? "Selesai & Lihat Evaluasi 🎯" : "Soal Selanjutnya ➡️";
+            document.getElementById('btn-next-latihan').style.background = (latihanIndexAktif === (listSoal.length - 1)) ? "var(--green)" : "var(--accent)";
+        }
+
+        function nextLatihanSoal() {
+            mainkanSuaraKlikLokall();
+            let listSoal = DATA_SOAL_DENGAN_DATABASE.latihan[tipeLatihanAktif][paketLatihanAktif];
+            if (tipeLatihanAktif === 'PG' && jawabanSiswaPaket[latihanIndexAktif] === undefined) { alert("Pilih opsi jawaban di layar terlebih dahulu!"); return; }
+            if (tipeLatihanAktif === 'Essay' && !document.getElementById('input-essay').value.trim()) { alert("Isi analisis pengerjaan di kotak teks terlebih dahulu!"); return; }
+            if (tipeLatihanAktif === 'Essay') jawabanSiswaPaket[latihanIndexAktif].jawabanSiswaTeks = document.getElementById('input-essay').value;
+
+            if (latihanIndexAktif < (listSoal.length - 1)) { latihanIndexAktif++; renderButirSoalLatihanDinamis(); }
+            else {
+                document.getElementById('card-soal-utama').style.display = 'none'; document.getElementById('panel-hasil-akhir').style.display = 'block';
+                if (tipeLatihanAktif === 'PG') {
+                    let skorPG = 0; jawabanSiswaPaket.forEach(j => { if (j && j.isBenar) skorPG += Math.round(100 / listSoal.length); });
+                    document.getElementById('txt-skor-akhir').innerText = `Skor Hasil Evaluasi: ${skorPG} / 100 🎉`;
+                } else { document.getElementById('txt-skor-akhir').innerText = "Lembar Kerja Analisis Essay Berhasil Dievaluasi! ✅"; }
+
+                let container = document.getElementById('container-pembahasan-paket'); container.innerHTML = '';
+                jawabanSiswaPaket.forEach((hasil, idx) => {
+                    let labelKamu = tipeLatihanAktif === 'PG' ? hasil.teksOpsi : hasil.jawabanSiswaTeks;
+                    let barisKunci = tipeLatihanAktif === 'PG' ? `<br><strong style='color:var(--green)'>Kunci Jawaban Valid:</strong> ${hasil.teksKunci}` : '';
+                    let box = document.createElement('div'); box.className = "card-box";
+                    box.innerHTML = `<h4>Soal Nomor ${idx + 1}:</h4><p style='font-size:0.9rem; color:#555; margin:5px 0;'>Jawaban Kamu: <em>${labelKamu}</em></p>${barisKunci}<div style='background:#fff9db; padding:10px; border-radius:8px; margin-top:8px; border:1px solid #f1c40f; line-height:1.4;'><strong>Kupas Pembahasan:</strong> ${listSoal[idx].p}</div>`;
+                    container.appendChild(box);
+                });
+            }
+        }
+
+        function pilihModeMabar(modeNum) {
+            modeGameDipilih = modeNum;
+            document.getElementById('mabarKubu').style.display = (modeNum === 2) ? 'block' : 'none';
+            if (modeNum === 1) {
+                isHostUser = true;
+                mabarNama = "Pemain Solo"; mabarKelas = "Lokal"; mabarKubu = "Solo"; mabarKamar = "SOLO_ROOM";
+                mulaiHitungMundurGerbangGame();
+            } else {
+                pindahScreen('room-game-action-select', 'Pilih Aksi Kamar');
+            }
+        }
+
+        function pilihAksiBikinKamarMabar(isHost) {
+            isHostUser = isHost;
+            pindahScreen('room-game-gate', 'Gerbang Registrasi');
+            const fieldKamar = document.getElementById('mabarKamarInput');
+            if (isHost) {
+                let prefik = modeGameDipilih === 2 ? "TEAM-" : "QUIZ-";
+                mabarKamar = prefik + Math.floor(100 + Math.random() * 900);
+                fieldKamar.value = mabarKamar; fieldKamar.readOnly = true;
+                document.getElementById('txtGateTitle').innerText = "Buat Kamar Baru (Kode Auto)";
+            } else {
+                fieldKamar.value = ""; fieldKamar.readOnly = false;
+                document.getElementById('txtGateTitle').innerText = "Masuk Kamar Teman Umum";
+            }
+        }
+
+        function eksekusiJoinKamarMabar() {
+            mabarNama = document.getElementById('mabarNama').value.trim();
+            mabarKelas = document.getElementById('mabarKelas').value.trim();
+            mabarKamar = document.getElementById('mabarKamarInput').value.trim().toUpperCase();
+            mabarKubu = modeGameDipilih === 2 ? document.getElementById('mabarKubu').value : "Individu";
+
+            if (!mabarNama || !mabarKelas || !mabarKamar) { alert("Mohon lengkapi seluruh kolom registrasi game!"); return; }
+            pindahScreen('room-mabar-wait', 'Kamar Siber Terbuka');
+            document.getElementById('lblRoomCodeActive').innerText = mabarKamar;
+
+            const btnStart = document.getElementById('btnStartMatchHostOnly');
+            if (isHostUser) {
+                btnStart.style.display = "block";
+                btnStart.style.opacity = "1";
+                btnStart.disabled = false;
+                btnStart.innerText = "MULAI PERTANDINGAN GERAKAN! 🏁";
+            } else {
+                btnStart.style.display = "block";
+                btnStart.innerText = "Menunggu Host Memulai... ⏳";
+                btnStart.disabled = true;
+                btnStart.style.opacity = "0.6";
+                startGuestSyncCheck();
+            }
+
+            fetch(ENDPOINT_APPS_SCRIPT, {
+                method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "joinRoom", roomCode: mabarKamar, name: mabarNama, class: mabarKelas, team: mabarKubu })
+            });
+            refreshRadarPemainMabar();
+        }
+
+        function refreshRadarPemainMabar() {
+            const tbody = document.getElementById('tbodyRadarMabar');
+            tbody.innerHTML = `<tr><td colspan="3">Memindai data radar Sheets...</td></tr>`;
+            fetch(`${ENDPOINT_APPS_SCRIPT}?action=getPlayers&roomCode=${mabarKamar}`)
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = '';
+                    let validP = data.players.filter(p => p.name !== "__SYSTEM_START__");
+                    if (validP.length === 0) { tbody.innerHTML = `<tr><td colspan="3">Kamar kosong.</td></tr>`; }
+                    validP.forEach(p => { tbody.innerHTML += `<tr><td><strong>${p.name}</strong></td><td>${p.class}</td><td>${p.team}</td></tr>`; });
+                }).catch(() => { tbody.innerHTML = `<tr><td>${mabarNama}</td><td>${mabarKelas}</td><td>${mabarKubu} (Lokal)</td></tr>`; });
+        }
+
+        // REVISI LOGIKA: AUTO-SYNC MULAI ANTARA HOST DAN GUEST PEMAIN
+        function startGuestSyncCheck() {
+            if (isHostUser) return;
+            clearInterval(syncInterval);
+            syncInterval = setInterval(() => {
+                if (currentScreen !== 'room-mabar-wait') { clearInterval(syncInterval); return; }
+                fetch(`${ENDPOINT_APPS_SCRIPT}?action=getPlayers&roomCode=${mabarKamar}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        let started = data.players.some(p => p.name === "__SYSTEM_START__");
+                        if (started && currentScreen === 'room-mabar-wait') {
+                            clearInterval(syncInterval);
+                            mulaiHitungMundurGerbangGame();
+                        }
+                    }).catch(() => { });
+            }, 2000);
+        }
+
+        function mulaiPersiapanGameMabarReal() {
+            if (modeGameDipilih > 1 && isHostUser) {
+                fetch(ENDPOINT_APPS_SCRIPT, {
+                    method: "POST", mode: "no-cors",
+                    body: JSON.stringify({ action: "submitScore", roomCode: mabarKamar, name: "__SYSTEM_START__", score: 999 })
+                });
+            }
+            mulaiHitungMundurGerbangGame();
+        }
+
+        function mulaiHitungMundurGerbangGame() {
+            if (izinAudioAktif) {
+                const mTrack = document.getElementById("audioMatch");
+                mTrack.currentTime = 0;
+                mTrack.loop = true;
+                mTrack.volume = 0.7;
+                mTrack.play().catch(e => console.log("Audio play blocked: " + e));
+            }
+
+            const overlay = document.getElementById('layerCountdown'); overlay.style.display = 'flex';
+            let hitung = 3;
+            overlay.innerHTML = `<h1>SIAP ADU MEKANIK?</h1><h2 id="cntText" style="font-size:4rem; margin-top:10px;">3</h2>`;
+
+            let intv = setInterval(() => {
+                hitung--;
+                if (hitung > 0) { document.getElementById('cntText').innerText = hitung; }
+                else {
+                    clearInterval(intv); overlay.style.display = 'none';
+                    pindahScreen('room-game-arena', 'Arena Duel Realtime');
+                    initiateMatchEngineAkhir();
+                }
+            }, 800);
+        }
+
+        // REVISI JUMLAH SOAL PER MODE: MODE 1 (10), MODE 2 (15), MODE 3 (20)
+        function initiateMatchEngineAkhir() {
+            indexGameBerjalan = 0; skorPlayer = 0; skorBot = 0; detikGame = 0;
+
+            let selectedPool = BANK_GAME_SOAL_POOL[modeGameDipilih] || BANK_GAME_SOAL_POOL[1];
+            activeGameQuestions = [...selectedPool].sort(() => Math.random() - 0.5);
+            maxSoalMode = modeGameDipilih === 1 ? 10 : (modeGameDipilih === 2 ? 15 : 20);
+
+            document.getElementById('fillBarPlayer').style.width = "0%"; document.getElementById('fillBarMusuh').style.width = "0%";
+            document.getElementById('valPctPlayer').innerText = "0%"; document.getElementById('valPctMusuh').innerText = "0%";
+            document.getElementById('rowBarBot').style.display = modeGameDipilih === 1 ? 'block' : 'none';
+
+            clearInterval(timerGameInterval);
+            timerGameInterval = setInterval(() => {
+                detikGame++;
+                let m = String(Math.floor(detikGame / 60)).padStart(2, '0'), s = String(detikGame % 60).padStart(2, '0');
+                document.getElementById('lblTimerGame').innerText = `⏱️ ${m}:${s}`;
+            }, 1000);
+
+            if (modeGameDipilih === 1) {
+                clearInterval(botProgressInterval);
+                botProgressInterval = setInterval(() => {
+                    if (skorBot < 100 && currentScreen === 'room-game-arena') {
+                        skorBot += 10; document.getElementById('fillBarMusuh').style.width = skorBot + "%";
+                        document.getElementById('valPctMusuh').innerText = skorBot + "%";
+                        if (skorBot >= 100) { anyarSelesaiBeneran(); }
+                    }
+                }, 4000);
+            }
+            muatSoalKuisGameMabar();
+        }
+
+        function muatSoalKuisGameMabar() {
+            if (modeGameDipilih === 3 && indexGameBerjalan === 5) { alert("🚨 MID-MATCH FREEZE!"); }
+            document.getElementById('gOptA').disabled = false; document.getElementById('gOptB').disabled = false;
+            document.getElementById('gOptA').classList.remove('correct-flash', 'wrong-flash'); document.getElementById('gOptB').classList.remove('correct-flash', 'wrong-flash');
+            document.getElementById('lblIndexSoalGame').innerText = `SOAL ${indexGameBerjalan + 1} / ${maxSoalMode}`;
+
+            let dataS = activeGameQuestions[indexGameBerjalan % activeGameQuestions.length];
+            document.getElementById('txtSoalGameInti').innerText = dataS.q;
+            textJawabanBenarGame = dataS.k;
+
+            if (Math.random() > 0.5) {
+                document.getElementById('gOptA').innerText = "A. " + dataS.a;
+                document.getElementById('gOptB').innerText = "B. " + dataS.b;
+            } else {
+                document.getElementById('gOptA').innerText = "A. " + dataS.b;
+                document.getElementById('gOptB').innerText = "B. " + dataS.a;
+            }
+        }
+
+        function evalJawabanGameMabar(opsiPilihan) {
+            document.getElementById('gOptA').disabled = true; document.getElementById('gOptB').disabled = true;
+            let targetBtn = opsiPilihan === 'A' ? document.getElementById('gOptA') : document.getElementById('gOptB');
+            let teksTombolDitekan = targetBtn.innerText.substring(3);
+
+            if (teksTombolDitekan === textJawabanBenarGame) {
+                targetBtn.classList.add('correct-flash'); skorPlayer += 10;
+
+                let pctWidth = Math.round((skorPlayer / (maxSoalMode * 10)) * 100);
+                document.getElementById('fillBarPlayer').style.width = pctWidth + "%";
+                document.getElementById('valPctPlayer').innerText = pctWidth + "%";
+
+                if (modeGameDipilih > 1) {
+                    fetch(ENDPOINT_APPS_SCRIPT, {
+                        method: "POST", mode: "no-cors",
+                        body: JSON.stringify({ action: "submitScore", roomCode: mabarKamar, name: mabarNama, score: skorPlayer })
+                    });
+                }
+            } else { targetBtn.classList.add('wrong-flash'); }
+
+            setTimeout(() => {
+                indexGameBerjalan++;
+                if (indexGameBerjalan >= maxSoalMode || skorPlayer >= (maxSoalMode * 10)) { anyarSelesaiBeneran(); }
+                else { muatSoalKuisGameMabar(); }
+            }, 600);
+        }
+
+        function anyarSelesaiBeneran() {
+            clearInterval(timerGameInterval); clearInterval(botProgressInterval);
+            clearInterval(syncInterval);
+            document.getElementById("audioMatch").pause();
+            if (izinAudioAktif) { document.getElementById("audioVictory").currentTime = 0; document.getElementById("audioVictory").play().catch(() => { }); }
+            pindahScreen('room-game-rank', 'Papan Peringkat Akhir');
+            const tbody = document.getElementById('tbodyPeringkatSkor');
+            tbody.innerHTML = `<tr><td colspan="3">Mengunduh Klasemen Akhir...</td></tr>`;
+
+            if (modeGameDipilih > 1) {
+                fetch(`${ENDPOINT_APPS_SCRIPT}?action=getPlayers&roomCode=${mabarKamar}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        tbody.innerHTML = '';
+                        let validPlayers = data.players.filter(p => p.name !== "__SYSTEM_START__");
+                        let sorted = validPlayers.sort((a, b) => b.score - a.score);
+                        sorted.forEach((p, idx) => { tbody.innerHTML += `<tr><td><strong>${idx + 1}</strong></td><td>${p.name} (${p.team})</td><td>${p.score} Pts</td></tr>`; });
+                    }).catch(() => { pasangFallbackSkorLokal(tbody); });
+            } else { pasangFallbackSkorLokal(tbody); }
+        }
+
+        function pasangFallbackSkorLokal(tbody) {
+            tbody.innerHTML = `
+                <tr><td><strong>1</strong></td><td style="color:var(--primary)">${mabarNama} (${mabarKubu})</td><td>${skorPlayer} Pts</td></tr>
+                <tr><td>2</td><td style="opacity:0.6;">Sotis Bot (AI)</td><td>${skorBot} Pts</td></tr>
+            `;
+        }
+
+        function resetSistemKalkulatorEngine(displayId) {
+            ekspresiSistemReal = ""; stringTampilanLayar = "";
+            document.getElementById(displayId).innerText = "0";
+        }
+
+        function buatStrukturGridKalkulatorKomponen(displayId, gridId) {
+            const gridEl = document.getElementById(gridId); gridEl.innerHTML = '';
+            susunanTombolKalkulator.forEach(b => {
+                let elem = document.createElement('button'); elem.className = "btn-calc"; elem.innerText = b.text;
+                if (b.text === "=") { elem.style.gridRow = "span 2"; elem.style.height = "100%"; elem.style.background = "var(--green)"; elem.style.color = "white"; }
+                if (b.text === "0") { elem.style.gridColumn = "span 2"; }
+                if (b.text === "C") { elem.style.background = "var(--primary)"; elem.style.color = "white"; }
+                elem.onclick = function () { eksekusiTombolKalkulatorSainsStatistika(b.act, b.text, displayId); };
+                gridEl.appendChild(elem);
+            });
+        }
+
+        function eksekusiTombolKalkulatorSainsStatistika(actionCmd, textChar, displayId) {
+            mainkanSuaraKlikLokall(); const displayElement = document.getElementById(displayId);
+            if (actionCmd === "CLEAR") { resetSistemKalkulatorEngine(displayId); }
+            else if (actionCmd === "BACKSPACE") {
+                if (stringTampilanLayar.length > 0) {
+                    if (stringTampilanLayar.endsWith("²") || stringTampilanLayar.endsWith("^")) {
+                        stringTampilanLayar = stringTampilanLayar.slice(0, -1); ekspresiSistemReal = ekspresiSistemReal.slice(0, -3);
+                    } else if (stringTampilanLayar.endsWith("Math.sqrt(")) {
+                        stringTampilanLayar = stringTampilanLayar.slice(0, -10); ekspresiSistemReal = ekspresiSistemReal.slice(0, -10);
+                    } else {
+                        stringTampilanLayar = stringTampilanLayar.slice(0, -1); ekspresiSistemReal = ekspresiSistemReal.slice(0, -1);
+                    }
+                }
+                displayElement.innerText = stringTampilanLayar || "0";
+            }
+            else if (actionCmd === "AKAR") { stringTampilanLayar += "√("; ekspresiSistemReal += "Math.sqrt("; displayElement.innerText = stringTampilanLayar; }
+            else if (actionCmd === "PANGKAT") { stringTampilanLayar += "^"; ekspresiSistemReal += "**"; displayElement.innerText = stringTampilanLayar; }
+            else if (actionCmd === "KALI") { stringTampilanLayar += "x"; ekspresiSistemReal += "*"; displayElement.innerText = stringTampilanLayar; }
+            else if (actionCmd === "HITUNG") {
+                try {
+                    let jBuka = (ekspresiSistemReal.match(/\(/g) || []).length, jTutup = (ekspresiSistemReal.match(/\)/g) || []).length;
+                    while (jBuka > jTutup) { ekspresiSistemReal += ")"; stringTampilanLayar += ")"; jTutup++; }
+                    let hasil = eval(ekspresiSistemReal);
+                    if (Number(hasil) && !Number.isInteger(hasil)) { hasil = parseFloat(hasil.toFixed(4)); }
+                    displayElement.innerText = hasil; ekspresiSistemReal = String(hasil); stringTampilanLayar = String(hasil);
+                } catch (e) { displayElement.innerText = "Error"; ekspresiSistemReal = ""; stringTampilanLayar = ""; }
+            }
+            else { stringTampilanLayar += textChar; ekspresiSistemReal += actionCmd; displayElement.innerText = stringTampilanLayar; }
+        }
+    </script>
+</body>
+
+</html>
